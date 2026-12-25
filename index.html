@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expresso Triagem — Laboratório de Lógica em Blocos</title>
+  <meta name="description" content="Objeto digital de aprendizagem estilo Scratch para ensino de lógica de programação (Ensino Médio e introdução ao Ensino Superior)." />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+          <rect x="4" y="6" width="11" height="10" rx="2" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <rect x="17" y="10" width="11" height="10" rx="2" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+          <rect x="2" y="21" width="28" height="5" rx="2.5" fill="#94a3b8"/>
+          <circle cx="7" cy="23.5" r="1.4" fill="#1e293b"/>
+          <circle cx="16" cy="23.5" r="1.4" fill="#1e293b"/>
+          <circle cx="25" cy="23.5" r="1.4" fill="#1e293b"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Expresso Triagem</h1>
+        <p class="brand-sub">Laboratório de Lógica em Blocos</p>
+      </div>
+    </div>
+
+    <nav class="level-nav" id="levelNav" aria-label="Seleção de níveis"></nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="btnTeacher" title="Abrir Guia do Professor">
+        Guia do Professor
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnAudio" aria-pressed="true" title="Ativar ou silenciar efeitos sonoros">
+        Som: On
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnResetProgress" title="Zerar progresso salvo">
+        Zerar
+      </button>
+    </div>
+  </header>
+
+  <section class="mission-bar" aria-live="polite">
+    <div class="mission-main">
+      <div class="mission-title-row">
+        <span class="badge badge-concept" id="levelConcept">Sequência</span>
+        <span class="badge badge-difficulty" id="levelDifficulty">Fácil</span>
+        <h2 id="levelTitle">Carregando nível...</h2>
+      </div>
+      <p class="mission-desc" id="levelDesc"></p>
+      <div class="rules-list" id="rulesList"></div>
+    </div>
+    <div class="mission-side">
+      <div class="target-chip" id="targetChip">
+        Meta: <strong id="targetBlocksText">3 blocos</strong>
+      </div>
+      <div class="mission-buttons">
+        <button type="button" class="btn btn-outline btn-sm" id="btnHint">Dica</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnSolution">Ver solução modelo</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="hint-banner hidden" id="hintBanner" role="note">
+    <span id="hintText"></span>
+    <button type="button" class="btn-close-inline" id="btnCloseHint" aria-label="Fechar dica">&times;</button>
+  </div>
+
+  <main class="layout-grid">
+    <!-- Coluna 1: Paleta de Blocos -->
+    <aside class="panel palette-panel" aria-label="Paleta de blocos">
+      <div class="panel-header">
+        <h3>1. Blocos</h3>
+        <span class="panel-helper">Clique ou arraste</span>
+      </div>
+      <div class="target-zone-info" id="targetZoneInfo">
+        Inserir em: <strong>Programa principal</strong>
+      </div>
+      <div class="palette-body" id="paletteContainer"></div>
+    </aside>
+
+    <!-- Coluna 2: Área de Montagem -->
+    <section class="panel workspace-panel" aria-label="Área de montagem do algoritmo">
+      <div class="panel-header workspace-header">
+        <div>
+          <h3>2. Seu Programa</h3>
+          <span class="panel-helper" id="blockCountLabel">0 blocos</span>
+        </div>
+        <div class="workspace-header-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="btnClearWorkspace">Limpar</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <button type="button" class="btn btn-primary" id="btnRun">&#9654; Executar</button>
+        <button type="button" class="btn btn-step" id="btnStep">&#9197; Passo</button>
+        <button type="button" class="btn btn-outline hidden" id="btnPause">&#10074;&#10074; Pausar</button>
+        <button type="button" class="btn btn-outline" id="btnResetSim">&#8634; Reiniciar</button>
+        <label class="speed-control" for="speedRange">
+          Velocidade
+          <input type="range" id="speedRange" min="150" max="1100" step="50" value="550" />
+        </label>
+      </div>
+
+      <div class="status-banner hidden" id="statusBanner" role="status"></div>
+
+      <div class="workspace-scroll">
+        <div class="program-root-cap">quando iniciar a esteira</div>
+        <div class="block-dropzone root-zone" id="workspaceRoot" data-zone-id="root"></div>
+      </div>
+    </section>
+
+    <!-- Coluna 3: Simulador + Código Sincronizado -->
+    <section class="panel sim-panel" aria-label="Esteira de triagem e código gerado">
+      <div class="panel-header">
+        <h3>3. Esteira e Código</h3>
+        <span class="panel-helper" id="simStateLabel">Pronto</span>
+      </div>
+
+      <!-- Painel da Esteira -->
+      <div class="factory-stage" id="factoryStage">
+        <div class="conveyor-section">
+          <div class="queue-header">
+            <span>Fila de entrada (<strong id="queueCount">0</strong> restante)</span>
+            <span class="scanner-tag" id="scannerTag">No leitor</span>
+          </div>
+          <div class="conveyor-track" id="conveyorTrack">
+            <div class="queue-boxes" id="queueBoxes"></div>
+            <div class="scanner-bay" id="scannerBay"></div>
+          </div>
+          <div class="last-feedback" id="lastFeedback">Monte os blocos e clique em Executar ou Passo.</div>
+        </div>
+
+        <div class="ramps-grid" id="rampsGrid"></div>
+      </div>
+
+      <!-- Controles exclusivos da Bancada Livre -->
+      <div class="sandbox-controls hidden" id="sandboxControls">
+        <div class="sandbox-title">Personalizar fila da Bancada Livre</div>
+        <div class="sandbox-form">
+          <select id="sbColor" aria-label="Cor da caixa">
+            <option value="azul">azul</option>
+            <option value="amarelo">amarelo</option>
+            <option value="vermelho">vermelho</option>
+            <option value="verde">verde</option>
+          </select>
+          <input type="number" id="sbWeight" min="1" max="30" value="5" aria-label="Peso em kg" />
+          <span class="unit-label">kg</span>
+          <label class="checkbox-inline"><input type="checkbox" id="sbFragile" /> frágil</label>
+          <label class="checkbox-inline"><input type="checkbox" id="sbUrgent" /> urgente</label>
+          <button type="button" class="btn btn-outline btn-sm" id="btnSbAdd">+ Caixa</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnSbRandom">Aleatória (6)</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnSbClear">Esvaziar</button>
+        </div>
+      </div>
+
+      <!-- Variáveis em tempo real -->
+      <div class="vars-strip" id="varsStrip" aria-label="Variáveis da execução"></div>
+
+      <!-- Abas Portugol / Python / Rastreio -->
+      <div class="code-panel">
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="portugol">Portugol</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="python">Python</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="trace">Rastreio</button>
+        </div>
+        <div class="code-view" id="tabPortugol" role="tabpanel"></div>
+        <div class="code-view hidden" id="tabPython" role="tabpanel"></div>
+        <div class="trace-view hidden" id="tabTrace" role="tabpanel"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Resultado do Nível -->
+  <div class="modal-backdrop hidden" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card">
+      <div class="modal-stars" id="resultStars"></div>
+      <h2 id="resultTitle">Nível concluído!</h2>
+      <p id="resultMessage" class="modal-lead"></p>
+      <div class="result-stats" id="resultStats"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="btnResultStay">Continuar aqui</button>
+        <button type="button" class="btn btn-primary" id="btnResultNext">Próximo nível &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Guia do Professor -->
+  <div class="modal-backdrop hidden" id="teacherModal" role="dialog" aria-modal="true" aria-labelledby="teacherTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h2 id="teacherTitle">Guia do Professor — Expresso Triagem</h2>
+        <button type="button" class="btn-close-inline" id="btnCloseTeacher" aria-label="Fechar guia">&times;</button>
+      </div>
+      <div class="modal-scroll" id="teacherBody"></div>
+    </div>
+  </div>
+
+  <!-- Scripts carregados em ordem com namespace único (funciona via file:// e GitHub Pages) -->
+  <script src="js/data/levels.js"></script>
+  <script src="js/core/blocks.js"></script>
+  <script src="js/core/translator.js"></script>
+  <script src="js/core/engine.js"></script>
+  <script src="js/utils/audio.js"></script>
+  <script src="js/utils/storage.js"></script>
+  <script src="js/ui/renderer.js"></script>
+  <script src="js/ui/workspace.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
